@@ -1,3 +1,4 @@
+# Cloudflare Workers Builds: production configuration.
 name = "codflow-server"
 main = "src/index.ts"
 compatibility_date = "2024-11-27"
