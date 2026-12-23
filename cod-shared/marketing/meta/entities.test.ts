@@ -67,6 +67,26 @@ describe("objectOf: what it refuses", () => {
     expect(ad.link).toBeNull();
     expect(ad.creativeId).toBe("4");
   });
+
+  it("keeps external store destinations but excludes Meta-hosted destinations", () => {
+    const adWith = (link: string) => objectOf("ad", {
+      id: "3", account_id: "9", campaign_id: "1", adset_id: "2",
+      creative: { object_story_spec: { link_data: { link } } },
+    })!;
+    expect(adWith("https://store.example/products/item").link).toBe("https://store.example/products/item");
+    expect(adWith("https://fb.me/instant-form").link).toBeNull();
+    expect(adWith("https://m.me/store").link).toBeNull();
+    expect(adWith("https://www.facebook.com/example").link).toBeNull();
+    expect(adWith("https://www.instagram.com/example").link).toBeNull();
+  });
+
+  it("excludes Meta-hosted destinations when the creative uses a video CTA", () => {
+    const ad = objectOf("ad", {
+      id: "3", account_id: "9", campaign_id: "1", adset_id: "2",
+      creative: { object_story_spec: { video_data: { call_to_action: { value: { link: "https://fb.me/form" } } } } },
+    })!;
+    expect(ad.link).toBeNull();
+  });
 });
 
 describe("thumbnailExpiry", () => {
