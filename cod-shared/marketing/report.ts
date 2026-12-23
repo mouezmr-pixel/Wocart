@@ -42,7 +42,7 @@ import { exchangeRates, marketingAccountRates, marketingAccounts, marketingAsset
 import { addMoney, derive, emptyMetrics, mergeMetrics, type Derived, type Money, type ReportMetrics } from "./metrics";
 export { derive, emptyMetrics, mergeMetrics, type Derived, type Money, type ReportMetrics } from "./metrics";
 import { nextStoreDay, storeDayStart } from "../time/store-day";
-import { displayName } from "./meta/entities";
+import { displayName, isWebsiteDestination } from "./meta/entities";
 import { historicWilaya } from "./meta/regions";
 import { earlierPurchaseSql } from "../orders/repeats";
 import { metaPurchaseSentSql } from "./meta-sends";
@@ -657,7 +657,7 @@ export function buildAdsReport(period: Period, facts: ReportFacts, now: string =
     }),
   ) as Record<CreativeKind, CreativesPart>;
 
-  const untemplated = [...facts.objects.values()].filter((o) => o.level === "ad" && o.effectiveStatus === "ACTIVE" && o.link !== null && o.carriesAdId === false && followedAccounts.has(o.accountId));
+  const untemplated = [...facts.objects.values()].filter((o) => o.level === "ad" && o.effectiveStatus === "ACTIVE" && (o.link == null || isWebsiteDestination(o.link)) && o.carriesAdId === false && followedAccounts.has(o.accountId));
   const tracking = {
     activeAdsWithoutTemplate: { count: untemplated.length, names: untemplated.slice(0, 10).map((o) => displayName(o.name)) },
     adOrdersWithoutAdId: facts.adOrdersWithoutAdId ?? 0,
