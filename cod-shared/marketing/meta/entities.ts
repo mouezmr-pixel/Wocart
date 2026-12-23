@@ -44,7 +44,7 @@ export const AD_FIELDS = [
   "configured_status",
   "created_time",
   "updated_time",
-  `creative.thumbnail_width(${THUMBNAIL_SIZE}).thumbnail_height(${THUMBNAIL_SIZE}){id,object_type,url_tags,thumbnail_url,video_id,object_story_spec{link_data{link},video_data{call_to_action{value{link}}}}}`,
+  `creative.thumbnail_width(${THUMBNAIL_SIZE}).thumbnail_height(${THUMBNAIL_SIZE}){id,object_type,url_tags,thumbnail_url,video_id,object_story_spec{link_data{link},video_data{call_to_action{value{link}}},template_data{link}}}`,
 ] as const;
 
 export interface MarketingObject {
@@ -128,8 +128,8 @@ function websiteUrl(value: unknown): string | null {
   const url = httpsUrl(value);
   if (!url) return null;
   const host = new URL(url).hostname.toLowerCase();
-  const metaHosts = ["fb.me", "m.me", "facebook.com", "instagram.com", "messenger.com", "meta.com"];
-  return metaHosts.some((domain) => host === domain || host.endsWith("." + domain)) ? null : url;
+  const nonWebsiteHosts = ["fb.me", "m.me", "facebook.com", "instagram.com", "messenger.com", "meta.com", "wa.me", "whatsapp.com"];
+  return nonWebsiteHosts.some((domain) => host === domain || host.endsWith("." + domain)) ? null : url;
 }
 
 function json(value: unknown): string | null {
@@ -170,7 +170,7 @@ export function objectOf(level: ObjectLevel, row: Record<string, unknown>): Mark
     creativeId: idOrNull(creative?.id),
     creativeType: textOrNull(creative?.object_type, 40),
     urlTags: textOrNull(creative?.url_tags, MAX_URL),
-    link: websiteUrl(story.link_data?.link) ?? websiteUrl(story.video_data?.call_to_action?.value?.link),
+    link: websiteUrl(story.link_data?.link) ?? websiteUrl(story.video_data?.call_to_action?.value?.link) ?? websiteUrl(story.template_data?.link),
     thumbnailUrl,
     thumbnailExpiresAt: thumbnailExpiry(thumbnailUrl),
     videoId: idOrNull(creative?.video_id),
