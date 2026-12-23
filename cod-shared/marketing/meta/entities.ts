@@ -123,6 +123,15 @@ function httpsUrl(value: unknown): string | null {
   }
 }
 
+/** Meta-hosted destinations (Instant Forms, Messenger and social profiles) are not store websites. */
+function websiteUrl(value: unknown): string | null {
+  const url = httpsUrl(value);
+  if (!url) return null;
+  const host = new URL(url).hostname.toLowerCase();
+  const metaHosts = ["fb.me", "m.me", "facebook.com", "instagram.com", "messenger.com", "meta.com"];
+  return metaHosts.some((domain) => host === domain || host.endsWith("." + domain)) ? null : url;
+}
+
 function json(value: unknown): string | null {
   return value === undefined || value === null ? null : JSON.stringify(value);
 }
@@ -161,7 +170,7 @@ export function objectOf(level: ObjectLevel, row: Record<string, unknown>): Mark
     creativeId: idOrNull(creative?.id),
     creativeType: textOrNull(creative?.object_type, 40),
     urlTags: textOrNull(creative?.url_tags, MAX_URL),
-    link: httpsUrl(story.link_data?.link) ?? httpsUrl(story.video_data?.call_to_action?.value?.link),
+    link: websiteUrl(story.link_data?.link) ?? websiteUrl(story.video_data?.call_to_action?.value?.link),
     thumbnailUrl,
     thumbnailExpiresAt: thumbnailExpiry(thumbnailUrl),
     videoId: idOrNull(creative?.video_id),
