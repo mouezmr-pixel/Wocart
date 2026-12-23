@@ -233,7 +233,7 @@ describe("the ads report", () => {
   it("says what keeps the numbers from being whole", async () => {
     await run("UPDATE marketing_objects SET effective_status = 'ACTIVE' WHERE object_id IN ('A', 'B')");
     const report = await november();
-    expect(report.tracking).toEqual({ activeAdsWithoutTemplate: { count: 0, names: [] }, adOrdersWithoutAdId: 1, accountsWithErrors: 0, ordersFromUnfollowedAccounts: 0, accountsAtMetaPrice: ["dzd"], repeatOrders: 0, repeatOrdersSent: 0 });
+    expect(report.tracking).toEqual({ activeAdsWithoutTemplate: { count: 1, names: ["Old post"] }, adOrdersWithoutAdId: 1, accountsWithErrors: 0, ordersFromUnfollowedAccounts: 0, accountsAtMetaPrice: ["dzd"], repeatOrders: 0, repeatOrdersSent: 0 });
     await run("UPDATE marketing_objects SET effective_status = NULL WHERE object_id IN ('A', 'B')");
   });
 
