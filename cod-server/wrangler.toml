@@ -1,0 +1,58 @@
+name = "codflow-server"
+main = "src/index.ts"
+compatibility_date = "2024-11-27"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+
+[env.production]
+name = "codflow-server-production"
+
+[env.production.vars]
+ENVIRONMENT = "production"
+ALLOWED_ORIGINS = "https://wocart-dashboard-wheat.vercel.app,https://qutoof-store-39.vercel.app"
+BETTER_AUTH_URL = "https://wocart-dashboard-wheat.vercel.app/api/auth"
+IMAGEKIT_FOLDER = "/stores/wocart-mouez"
+IMAGEKIT_PUBLIC_KEY = "public_/GlMBImEhOowacqOpk7zavcPrHE="
+MEDIA_DELIVERY = "imagekit"
+MEDIA_HOST = "imagekit"
+MEDIA_ORIGIN = "https://ik.imagekit.io/ut3r2b2z7/stores/wocart-mouez"
+STOREFRONT_URL = "https://qutoof-store-39.vercel.app"
+WORKER_SELF_URL = "https://codflow-server-production.mouez-mr.workers.dev/"
+WORKER_URL = "https://codflow-server-production.mouez-mr.workers.dev"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "wocart-mouez-db"
+database_id = "61ca3807-61f8-428d-9f76-a38b4fcca19a"
+migrations_dir = "src/db/migrations"
+
+[[env.production.kv_namespaces]]
+binding = "OAUTH_KV"
+id = "d359bd80cc6c43df93faa113564fd26a"
+
+[[env.production.kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "2aeb92d30eab4e95a2ae6853b3d09916"
+
+[env.production.images]
+binding = "IMAGE_TRANSFORM"
+
+[[env.production.queues.producers]]
+binding = "EVENTS_QUEUE"
+queue = "wocart-mouez-events"
+
+[[env.production.queues.consumers]]
+queue = "wocart-mouez-events"
+max_batch_size = 1
+max_retries = 3
+
+[[env.production.ratelimits]]
+name = "REVIEW_RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
+[env.production.triggers]
+crons = ["0 * * * *", "*/5 * * * *"]
+
+[env.production.observability]
+enabled = true
+head_sampling_rate = 1
