@@ -80,6 +80,24 @@ describe("objectOf: what it refuses", () => {
     expect(adWith("https://www.instagram.com/example").link).toBeNull();
   });
 
+  it("excludes WhatsApp messaging destinations from website tracking", () => {
+    const adWith = (link: string) => objectOf("ad", {
+      id: "3", account_id: "9", campaign_id: "1", adset_id: "2",
+      creative: { object_story_spec: { video_data: { call_to_action: { value: { link } } } } },
+    })!;
+    expect(adWith("https://api.whatsapp.com/send?phone=123").link).toBeNull();
+    expect(adWith("https://wa.me/123").link).toBeNull();
+    expect(adWith("https://www.whatsapp.com/").link).toBeNull();
+  });
+
+  it("reads external destinations from dynamic-product template data", () => {
+    const ad = objectOf("ad", {
+      id: "3", account_id: "9", campaign_id: "1", adset_id: "2",
+      creative: { object_story_spec: { template_data: { link: "https://store.example/products/dynamic" } } },
+    })!;
+    expect(ad.link).toBe("https://store.example/products/dynamic");
+  });
+
   it("excludes Meta-hosted destinations when the creative uses a video CTA", () => {
     const ad = objectOf("ad", {
       id: "3", account_id: "9", campaign_id: "1", adset_id: "2",
