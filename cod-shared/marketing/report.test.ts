@@ -158,12 +158,13 @@ describe("buildAdsReport tracking health", () => {
           object("a4", "other", "ACTIVE", false),
           object("a5", "f", "ACTIVE", null),
           object("a6", "f", "ACTIVE", false, null),
+          object("a7", "f", "ACTIVE", false, "https://fb.me/instant-form"),
         ]),
         accounts: [{ accountId: "f", name: "F", currency: "DZD", timezoneName: "Africa/Algiers", followed: true, errorKind: "permission" }, { accountId: "other", name: "O", currency: "DZD", timezoneName: "Africa/Algiers", followed: false, errorKind: "token" }],
         adOrdersWithoutAdId: 4,
       }),
     );
-    expect(report.tracking).toEqual({ activeAdsWithoutTemplate: { count: 1, names: ["a1"] }, adOrdersWithoutAdId: 4, accountsWithErrors: 1, ordersFromUnfollowedAccounts: 0, accountsAtMetaPrice: [], repeatOrders: 0, repeatOrdersSent: 0 });
+    expect(report.tracking).toEqual({ activeAdsWithoutTemplate: { count: 2, names: ["a1", "a6"] }, adOrdersWithoutAdId: 4, accountsWithErrors: 1, ordersFromUnfollowedAccounts: 0, accountsAtMetaPrice: [], repeatOrders: 0, repeatOrdersSent: 0 });
   });
 });
 describe("an ad account's Real Cost", () => {
