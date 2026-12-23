@@ -147,7 +147,7 @@ describe("buildAdsReport, by hand", () => {
 
 describe("buildAdsReport tracking health", () => {
   it("counts only active website ads without URL parameters, Meta ad orders without an ad id, and accounts that stopped", () => {
-    const object = (id: string, accountId: string, status: string, carries: boolean | null, link: string | null = "https://store.example/products/item") => [id, { level: "ad", name: `\\u200e${id}`, campaignId: "c", adsetId: "s", accountId, effectiveStatus: status, thumbnailUrl: null, thumbnailExpiresAt: null, carriesAdId: carries, link }] as const;
+    const object = (id: string, accountId: string, status: string, carries: boolean | null, link: string | null = "https://store.example/products/item") => [id, { level: "ad", name: `\u200e${id}`, campaignId: "c", adsetId: "s", accountId, effectiveStatus: status, thumbnailUrl: null, thumbnailExpiresAt: null, carriesAdId: carries, link }] as const;
     const report = buildAdsReport(
       PERIOD,
       facts({
