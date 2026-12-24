@@ -74,6 +74,7 @@ describe("objectOf: what it refuses", () => {
   });
 });
 
+describe("website destination classification", () => {
   it("preserves creative destinations and classifies Meta-hosted links separately", () => {
     const adWith = (link: string) => objectOf("ad", {
       id: "3", account_id: "9", campaign_id: "1", adset_id: "2",
@@ -94,6 +95,7 @@ describe("objectOf: what it refuses", () => {
     })!;
     expect(ad.link).toBe("https://store.example/products/dynamic");
   });
+});
 
 describe("thumbnailExpiry", () => {
   it("reads Meta's hexadecimal expiry", () => {
