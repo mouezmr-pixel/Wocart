@@ -320,6 +320,7 @@ export async function upsertObjects(db: AppDb, objects: MarketingObject[], now: 
     optimizationGoal: o.optimizationGoal,
     promotedPixelId: o.promotedPixelId,
     promotedEvent: o.promotedEvent,
+    destinationType: o.destinationType,
     attributionSpec: o.attributionSpec,
     dailyBudgetMinor: o.dailyBudgetMinor,
     lifetimeBudgetMinor: o.lifetimeBudgetMinor,
