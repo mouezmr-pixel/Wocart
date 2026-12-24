@@ -191,7 +191,7 @@ describe("buildAdsReport tracking health", () => {
       carriesAdId: false, link,
     }] as const;
     const report = buildAdsReport(PERIOD, facts({
-      objects: new Map([object("website", "https://store.example/item"), object("messaging", null)]),
+      objects: new Map([object("website", "https://store.example/item"), object("messaging", "https://m.me/example")]),
       accounts: [{ accountId: "f", name: "F", currency: "DZD", timezoneName: "Africa/Algiers", followed: true, errorKind: null }],
     }));
     expect(report.tracking.activeAdsWithoutTemplate).toEqual({ count: 1, names: ["website"] });
