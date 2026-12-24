@@ -664,7 +664,7 @@ export function buildAdsReport(period: Period, facts: ReportFacts, now: string =
     }),
   ) as Record<CreativeKind, CreativesPart>;
 
-  const untemplated = [...facts.objects.values()].filter((o) => o.level === "ad" && o.effectiveStatus === "ACTIVE" && o.carriesAdId === false && followedAccounts.has(o.accountId));
+  const untemplated = [...facts.objects.values()].filter((o) => o.level === "ad" && o.effectiveStatus === "ACTIVE" && o.link !== null && o.carriesAdId === false && followedAccounts.has(o.accountId));
   const tracking = {
     activeAdsWithoutTemplate: { count: untemplated.length, names: untemplated.slice(0, 10).map((o) => displayName(o.name)) },
     adOrdersWithoutAdId: facts.adOrdersWithoutAdId ?? 0,
