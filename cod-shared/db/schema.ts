@@ -2773,6 +2773,8 @@ export const marketingObjects = sqliteTable("marketing_objects", {
   videoId: text("video_id"),
   firstSeenAt: text("first_seen_at").notNull(),
   lastSeenAt: text("last_seen_at").notNull(),
+  // Appended by migration 0106; keep last to preserve SQLite column order.
+  destinationType: text("destination_type"),
 }, (t) => [primaryKey({ columns: [t.platform, t.objectId] }), index("marketing_objects_account").on(t.platform, t.accountId, t.level)]);
 
 /** One ad's numbers on one ad-account day. Meta's results are its default window; `windowsJson` keeps the others. */

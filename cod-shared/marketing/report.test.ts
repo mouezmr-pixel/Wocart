@@ -111,6 +111,29 @@ describe("buildAdsReport, by hand", () => {
     expect(report.adsets.map((s) => s.id)).toEqual(["s1"]);
   });
 
+  it("counts website spend separately from messaging destinations and keeps unknown legacy destinations", () => {
+    const adset = (destinationType: string | null) => ({
+      level: "adset", name: "Ad set", campaignId: "c1", adsetId: "s1", accountId: "acc",
+      effectiveStatus: "ACTIVE", thumbnailUrl: null, thumbnailExpiresAt: null,
+      carriesAdId: null, destinationType,
+    });
+    const report = buildAdsReport(PERIOD, facts({
+      spend: [
+        spend({ adId: "site", adsetId: "site-set", spendMicros: 100_000_000 }),
+        spend({ adId: "messenger", adsetId: "messenger-set", spendMicros: 200_000_000 }),
+        spend({ adId: "legacy", adsetId: "legacy-set", spendMicros: 300_000_000 }),
+      ],
+      objects: new Map([
+        ["site-set", { ...adset("WEBSITE"), adsetId: "site-set" }],
+        ["messenger-set", { ...adset("MESSENGER"), adsetId: "messenger-set" }],
+        ["legacy-set", { ...adset(null), adsetId: "legacy-set" }],
+      ]),
+    }));
+    // Messaging is not website acquisition spend; legacy rows with no destination remain visible.
+    expect(report.totals.metrics.spendDzd).toBe(400);
+    expect(report.ads.map((ad) => ad.id).sort()).toEqual(["legacy", "site"]);
+  });
+
   it("leaves out spend it cannot count in dinars, names it, and then gives no contribution", () => {
     const report = buildAdsReport(PERIOD, facts({ spend: [spend({ currency: "USD", spendMicros: 5_000_000 }), spend({ adId: "a2", currency: "DZD", spendMicros: 1_000_000_000 })] }));
     expect(report.totals.metrics.unratedSpend).toEqual([{ currency: "USD", amount: 5 }]);
@@ -157,6 +180,21 @@ describe("buildAdsReport tracking health", () => {
       }),
     );
     expect(report.tracking).toEqual({ activeAdsWithoutTemplate: { count: 1, names: ["a1"] }, adOrdersWithoutAdId: 4, accountsWithErrors: 1, ordersFromUnfollowedAccounts: 0, accountsAtMetaPrice: [], repeatOrders: 0, repeatOrdersSent: 0 });
+  });
+});
+
+describe("buildAdsReport tracking health", () => {
+  it("counts only active website ads without URL parameters", () => {
+    const object = (id: string, link: string | null) => [id, {
+      level: "ad", name: id, campaignId: "c", adsetId: "s", accountId: "f",
+      effectiveStatus: "ACTIVE", thumbnailUrl: null, thumbnailExpiresAt: null,
+      carriesAdId: false, link,
+    }] as const;
+    const report = buildAdsReport(PERIOD, facts({
+      objects: new Map([object("website", "https://store.example/item"), object("messaging", "https://m.me/example")]),
+      accounts: [{ accountId: "f", name: "F", currency: "DZD", timezoneName: "Africa/Algiers", followed: true, errorKind: null }],
+    }));
+    expect(report.tracking.activeAdsWithoutTemplate).toEqual({ count: 1, names: ["website"] });
   });
 });
 

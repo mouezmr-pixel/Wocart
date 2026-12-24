@@ -44,7 +44,7 @@ export const AD_FIELDS = [
   "configured_status",
   "created_time",
   "updated_time",
-  `creative.thumbnail_width(${THUMBNAIL_SIZE}).thumbnail_height(${THUMBNAIL_SIZE}){id,object_type,url_tags,thumbnail_url,video_id,object_story_spec{link_data{link},video_data{call_to_action{value{link}}}}}`,
+  `creative.thumbnail_width(${THUMBNAIL_SIZE}).thumbnail_height(${THUMBNAIL_SIZE}){id,object_type,url_tags,thumbnail_url,video_id,object_story_spec{link_data{link},video_data{call_to_action{value{link}}},template_data{link}}}`,
 ] as const;
 
 export interface MarketingObject {
@@ -61,6 +61,8 @@ export interface MarketingObject {
   optimizationGoal: string | null;
   promotedPixelId: string | null;
   promotedEvent: string | null;
+  /** Meta destination selected for the ad set (WEBSITE, MESSENGER, WHATSAPP, etc.). */
+  destinationType: string | null;
   /** The ad set's attribution spec, as Meta gives it (JSON). */
   attributionSpec: string | null;
   /** Budgets in the account currency's minor unit, as Meta gives them. */
@@ -123,6 +125,15 @@ function httpsUrl(value: unknown): string | null {
   }
 }
 
+/** Whether an HTTPS destination is hosted by a website rather than Meta messaging, social or lead-form services. */
+export function isWebsiteDestination(value: unknown): boolean {
+  const url = httpsUrl(value);
+  if (!url) return false;
+  const host = new URL(url).hostname.toLowerCase();
+  const nonWebsiteHosts = ["fb.me", "m.me", "facebook.com", "instagram.com", "messenger.com", "meta.com", "wa.me", "whatsapp.com"];
+  return !nonWebsiteHosts.some((domain) => host === domain || host.endsWith("." + domain));
+}
+
 function json(value: unknown): string | null {
   return value === undefined || value === null ? null : JSON.stringify(value);
 }
@@ -153,6 +164,7 @@ export function objectOf(level: ObjectLevel, row: Record<string, unknown>): Mark
     optimizationGoal: textOrNull(row.optimization_goal, 60),
     promotedPixelId: idOrNull(promoted.pixel_id),
     promotedEvent: textOrNull(promoted.custom_event_type, 60),
+    destinationType: level === "adset" ? textOrNull(row.destination_type, 60) : null,
     attributionSpec: json(row.attribution_spec),
     dailyBudgetMinor: toCount(row.daily_budget),
     lifetimeBudgetMinor: toCount(row.lifetime_budget),
@@ -161,7 +173,7 @@ export function objectOf(level: ObjectLevel, row: Record<string, unknown>): Mark
     creativeId: idOrNull(creative?.id),
     creativeType: textOrNull(creative?.object_type, 40),
     urlTags: textOrNull(creative?.url_tags, MAX_URL),
-    link: httpsUrl(story.link_data?.link) ?? httpsUrl(story.video_data?.call_to_action?.value?.link),
+    link: httpsUrl(story.link_data?.link) ?? httpsUrl(story.video_data?.call_to_action?.value?.link) ?? httpsUrl(story.template_data?.link),
     thumbnailUrl,
     thumbnailExpiresAt: thumbnailExpiry(thumbnailUrl),
     videoId: idOrNull(creative?.video_id),

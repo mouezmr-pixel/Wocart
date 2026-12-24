@@ -44,7 +44,7 @@ import { addMoney, derive, emptyMetrics, mergeMetrics, type Derived, type Money,
 export { derive, emptyMetrics, mergeMetrics, type Derived, type Money, type ReportMetrics } from "./metrics";
 import { onlineMoneySql } from "../payments/money";
 import { nextStoreDay, storeDayStart } from "../time/store-day";
-import { displayName } from "./meta/entities";
+import { displayName, isWebsiteDestination } from "./meta/entities";
 import { historicWilaya } from "./meta/regions";
 import { earlierPurchaseSql } from "../orders/repeats";
 import { metaPurchaseSentSql } from "./meta-sends";
@@ -457,7 +457,7 @@ export interface ReportFacts {
   rates: RateFact[];
   /** Each ad account's Real Cost; absent before the report read them. */
   accountRates?: AccountRateFact[];
-  objects: Map<string, { level: string; name: string; campaignId: string | null; adsetId: string | null; accountId: string; effectiveStatus: string | null; thumbnailUrl: string | null; thumbnailExpiresAt: string | null; carriesAdId: boolean | null; link?: string | null; videoId?: string | null; objective?: string | null; promotedEvent?: string | null }>;
+  objects: Map<string, { level: string; name: string; campaignId: string | null; adsetId: string | null; accountId: string; effectiveStatus: string | null; thumbnailUrl: string | null; thumbnailExpiresAt: string | null; carriesAdId: boolean | null; link?: string | null; videoId?: string | null; objective?: string | null; promotedEvent?: string | null; destinationType?: string | null }>;
   accounts: AdsReport["accounts"];
 }
 
@@ -486,6 +486,9 @@ export function buildAdsReport(period: Period, facts: ReportFacts, now: string =
   const atMetaPrice = new Set<string>();
   for (const fact of facts.spend) {
     if (!followedAccounts.has(fact.accountId)) continue;
+    const destination = facts.objects.get(fact.adsetId)?.destinationType;
+    // Website sales reporting must not charge messaging and other non-site campaigns to the store.
+    if (destination && destination !== "WEBSITE") continue;
     if (fact.currency === "DZD" && fact.spendMicros > 0 && !accountRateOn(accountRates, fact.accountId, fact.day)) atMetaPrice.add(fact.accountId);
     addSpend(metricsOf(fact.adId), fact, facts.rates, accountRates);
     parents.set(fact.adId, { adsetId: fact.adsetId, campaignId: fact.campaignId, accountId: fact.accountId });
@@ -661,7 +664,7 @@ export function buildAdsReport(period: Period, facts: ReportFacts, now: string =
     }),
   ) as Record<CreativeKind, CreativesPart>;
 
-  const untemplated = [...facts.objects.values()].filter((o) => o.level === "ad" && o.effectiveStatus === "ACTIVE" && o.carriesAdId === false && followedAccounts.has(o.accountId));
+  const untemplated = [...facts.objects.values()].filter((o) => o.level === "ad" && o.effectiveStatus === "ACTIVE" && (o.link == null || isWebsiteDestination(o.link)) && o.carriesAdId === false && followedAccounts.has(o.accountId));
   const tracking = {
     activeAdsWithoutTemplate: { count: untemplated.length, names: untemplated.slice(0, 10).map((o) => displayName(o.name)) },
     adOrdersWithoutAdId: facts.adOrdersWithoutAdId ?? 0,
@@ -793,6 +796,7 @@ export async function loadReportFacts(db: AppDb, period: Period): Promise<Report
         videoId: marketingObjects.videoId,
         objective: marketingObjects.objective,
         promotedEvent: marketingObjects.promotedEvent,
+        destinationType: marketingObjects.destinationType,
       })
       .from(marketingObjects)
       .where(and(eq(marketingObjects.platform, "meta"), inArray(marketingObjects.accountId, db.select({ id: marketingAccounts.accountId }).from(marketingAccounts).where(eq(marketingAccounts.platform, "meta"))))),

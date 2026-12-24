@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AD_FIELDS, ALL_STATUSES_FILTER, displayName, metaTime, objectOf, thumbnailExpiry, type MarketingObject } from "./entities";
+import { AD_FIELDS, ALL_STATUSES_FILTER, displayName, isWebsiteDestination, metaTime, objectOf, thumbnailExpiry, type MarketingObject } from "./entities";
 import { adDayOf } from "./insights";
 import { rowsOf } from "./fixtures";
 
@@ -36,6 +36,11 @@ describe("objectOf on the real accounts", () => {
     expect(JSON.parse(adset.attributionSpec!)).toContainEqual({ event_type: "CLICK_THROUGH", window_days: 7 });
   });
 
+  it("reads the destination type from an ad set", () => {
+    expect(objectOf("adset", { id: "2", account_id: "9", campaign_id: "1", destination_type: "WHATSAPP" })?.destinationType).toBe("WHATSAPP");
+    expect(objectOf("adset", { id: "2", account_id: "9", campaign_id: "1" })?.destinationType).toBeNull();
+  });
+
   it("reads a video ad's picture, its expiry and its link", () => {
     const ads = objects("ad", "usd-sales-ads") as MarketingObject[];
     const video = ads.find((a) => a.creativeType === "VIDEO" && a.link)!;
@@ -66,6 +71,29 @@ describe("objectOf: what it refuses", () => {
     expect(ad.thumbnailUrl).toBeNull();
     expect(ad.link).toBeNull();
     expect(ad.creativeId).toBe("4");
+  });
+});
+
+describe("website destination classification", () => {
+  it("preserves creative destinations and classifies Meta-hosted links separately", () => {
+    const adWith = (link: string) => objectOf("ad", {
+      id: "3", account_id: "9", campaign_id: "1", adset_id: "2",
+      creative: { object_story_spec: { link_data: { link } } },
+    })!;
+    expect(adWith("https://store.example/products/item").link).toBe("https://store.example/products/item");
+    for (const link of ["https://fb.me/instant-form", "https://m.me/store", "https://www.facebook.com/example", "https://www.instagram.com/example"]) {
+      expect(adWith(link).link).toBe(link);
+      expect(isWebsiteDestination(link)).toBe(false);
+    }
+    expect(isWebsiteDestination("https://store.example/products/item")).toBe(true);
+  });
+
+  it("reads external destinations from dynamic-product template data", () => {
+    const ad = objectOf("ad", {
+      id: "3", account_id: "9", campaign_id: "1", adset_id: "2",
+      creative: { object_story_spec: { template_data: { link: "https://store.example/products/dynamic" } } },
+    })!;
+    expect(ad.link).toBe("https://store.example/products/dynamic");
   });
 });
 
