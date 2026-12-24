@@ -99,3 +99,50 @@ simple = { limit = 10, period = 60 }
 
 [env.production.previews.images]
 binding = "IMAGE_TRANSFORM"
+
+# Standalone test Worker; never use production bindings.
+[env.preview]
+name = "codflow-server-preview"
+
+[env.preview.vars]
+ENVIRONMENT = "preview"
+ALLOWED_ORIGINS = "https://wocart-dashboard-git-production-39104e-mouezmr-pixels-projects.vercel.app"
+BETTER_AUTH_URL = "https://codflow-server-preview.mouez-mr.workers.dev/api/auth"
+IMAGEKIT_FOLDER = "/stores/wocart-preview"
+IMAGEKIT_PUBLIC_KEY = "public_preview_disabled"
+MEDIA_DELIVERY = "direct"
+MEDIA_HOST = "imagekit"
+MEDIA_ORIGIN = "https://codflow-server-preview.mouez-mr.workers.dev/media"
+STOREFRONT_URL = "https://codflow-server-preview.mouez-mr.workers.dev"
+WORKER_SELF_URL = "https://codflow-server-preview.mouez-mr.workers.dev/"
+WORKER_URL = "https://codflow-server-preview.mouez-mr.workers.dev"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "wocart-preview-db"
+database_id = "58c01cc0-ee75-4529-a3d8-7a1ebadb4839"
+migrations_dir = "src/db/migrations"
+
+[[env.preview.kv_namespaces]]
+binding = "OAUTH_KV"
+id = "19b68607e59345bd9d44a9610b6c0840"
+
+[[env.preview.kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "bcab3414d0114b21bb83e56498aa1f20"
+
+[[env.preview.queues.producers]]
+binding = "EVENTS_QUEUE"
+queue = "wocart-preview-events"
+
+[[env.preview.ratelimits]]
+name = "REVIEW_RATE_LIMITER"
+namespace_id = "1002"
+simple = { limit = 10, period = 60 }
+
+[env.preview.images]
+binding = "IMAGE_TRANSFORM"
+
+[env.preview.observability]
+enabled = true
+head_sampling_rate = 1
