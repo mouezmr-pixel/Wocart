@@ -183,6 +183,21 @@ describe("buildAdsReport tracking health", () => {
   });
 });
 
+describe("buildAdsReport tracking health", () => {
+  it("counts only active website ads without URL parameters", () => {
+    const object = (id: string, link: string | null) => [id, {
+      level: "ad", name: id, campaignId: "c", adsetId: "s", accountId: "f",
+      effectiveStatus: "ACTIVE", thumbnailUrl: null, thumbnailExpiresAt: null,
+      carriesAdId: false, link,
+    }] as const;
+    const report = buildAdsReport(PERIOD, facts({
+      objects: new Map([object("website", "https://store.example/item"), object("messaging", null)]),
+      accounts: [{ accountId: "f", name: "F", currency: "DZD", timezoneName: "Africa/Algiers", followed: true, errorKind: null }],
+    }));
+    expect(report.tracking.activeAdsWithoutTemplate).toEqual({ count: 1, names: ["website"] });
+  });
+});
+
 describe("an ad account's Real Cost", () => {
   // Meta charged 1,000 DZD; the card was charged 6.69 EUR (6.63 at 150.854 DZD + 0.06 fee); each euro cost 280 DA: 1,873.20 DA.
   const topUp: AccountRateFact = { accountId: "dz", validFrom: "2026-11-16", chargedMicros: 1_000_000_000, paidCentimes: 187_320 };
