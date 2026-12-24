@@ -11,6 +11,7 @@ import { settingsErrorMessage } from "@/features/settings/model";
 import { saveMyStore } from "@/features/settings/store-summary";
 import { CATEGORY_IDS, SETTINGS_CATEGORIES, STORE_TRANSLATED_FIELDS } from "@/features/settings/model";
 import type { StoreConfig, UpdateStoreData } from "@/features/settings/types";
+import { AdsUsdRateSettings } from "@/features/settings/components/AdsUsdRateSettings";
 import { GeneralSettings } from "@/features/settings/components/GeneralSettings";
 import { LanguagesSettings } from "@/features/settings/components/LanguagesSettings";
 import { TranslationsCard } from "@/features/translations/components/TranslationsCard";
@@ -91,6 +92,7 @@ function SettingsContent() {
         return (
           <div className="space-y-6">
             <GeneralSettings storeConfig={storeConfig} onSave={handleSave} />
+            <AdsUsdRateSettings />
             <TranslationsCard
               key={`${languagesKey}:${storeConfig.currencySymbol}`}
               resource="store"
