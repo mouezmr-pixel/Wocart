@@ -61,6 +61,8 @@ export interface MarketingObject {
   optimizationGoal: string | null;
   promotedPixelId: string | null;
   promotedEvent: string | null;
+  /** Meta destination selected for the ad set (WEBSITE, MESSENGER, WHATSAPP, etc.). */
+  destinationType: string | null;
   /** The ad set's attribution spec, as Meta gives it (JSON). */
   attributionSpec: string | null;
   /** Budgets in the account currency's minor unit, as Meta gives them. */
@@ -153,6 +155,7 @@ export function objectOf(level: ObjectLevel, row: Record<string, unknown>): Mark
     optimizationGoal: textOrNull(row.optimization_goal, 60),
     promotedPixelId: idOrNull(promoted.pixel_id),
     promotedEvent: textOrNull(promoted.custom_event_type, 60),
+    destinationType: level === "adset" ? textOrNull(row.destination_type, 60) : null,
     attributionSpec: json(row.attribution_spec),
     dailyBudgetMinor: toCount(row.daily_budget),
     lifetimeBudgetMinor: toCount(row.lifetime_budget),

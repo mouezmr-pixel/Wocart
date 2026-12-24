@@ -111,6 +111,29 @@ describe("buildAdsReport, by hand", () => {
     expect(report.adsets.map((s) => s.id)).toEqual(["s1"]);
   });
 
+  it("counts website spend separately from messaging destinations and keeps unknown legacy destinations", () => {
+    const adset = (destinationType: string | null) => ({
+      level: "adset", name: "Ad set", campaignId: "c1", adsetId: "s1", accountId: "acc",
+      effectiveStatus: "ACTIVE", thumbnailUrl: null, thumbnailExpiresAt: null,
+      carriesAdId: null, destinationType,
+    });
+    const report = buildAdsReport(PERIOD, facts({
+      spend: [
+        spend({ adId: "site", adsetId: "site-set", spendMicros: 100_000_000 }),
+        spend({ adId: "messenger", adsetId: "messenger-set", spendMicros: 200_000_000 }),
+        spend({ adId: "legacy", adsetId: "legacy-set", spendMicros: 300_000_000 }),
+      ],
+      objects: new Map([
+        ["site-set", { ...adset("WEBSITE"), adsetId: "site-set" }],
+        ["messenger-set", { ...adset("MESSENGER"), adsetId: "messenger-set" }],
+        ["legacy-set", { ...adset(null), adsetId: "legacy-set" }],
+      ]),
+    }));
+    // Messaging is not website acquisition spend; legacy rows with no destination remain visible.
+    expect(report.totals.metrics.spendDzd).toBe(400);
+    expect(report.ads.map((ad) => ad.id).sort()).toEqual(["legacy", "site"]);
+  });
+
   it("leaves out spend it cannot count in dinars, names it, and then gives no contribution", () => {
     const report = buildAdsReport(PERIOD, facts({ spend: [spend({ currency: "USD", spendMicros: 5_000_000 }), spend({ adId: "a2", currency: "DZD", spendMicros: 1_000_000_000 })] }));
     expect(report.totals.metrics.unratedSpend).toEqual([{ currency: "USD", amount: 5 }]);
