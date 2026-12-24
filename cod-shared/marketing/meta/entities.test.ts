@@ -36,6 +36,11 @@ describe("objectOf on the real accounts", () => {
     expect(JSON.parse(adset.attributionSpec!)).toContainEqual({ event_type: "CLICK_THROUGH", window_days: 7 });
   });
 
+  it("reads the destination type from an ad set", () => {
+    expect(objectOf("adset", { id: "2", account_id: "9", campaign_id: "1", destination_type: "WHATSAPP" })?.destinationType).toBe("WHATSAPP");
+    expect(objectOf("adset", { id: "2", account_id: "9", campaign_id: "1" })?.destinationType).toBeNull();
+  });
+
   it("reads a video ad's picture, its expiry and its link", () => {
     const ads = objects("ad", "usd-sales-ads") as MarketingObject[];
     const video = ads.find((a) => a.creativeType === "VIDEO" && a.link)!;
