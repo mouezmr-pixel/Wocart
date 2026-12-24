@@ -2757,6 +2757,7 @@ export const marketingObjects = sqliteTable("marketing_objects", {
   optimizationGoal: text("optimization_goal"),
   promotedPixelId: text("promoted_pixel_id"),
   promotedEvent: text("promoted_event"),
+  destinationType: text("destination_type"),
   attributionSpec: text("attribution_spec"),
   dailyBudgetMinor: integer("daily_budget_minor"),
   lifetimeBudgetMinor: integer("lifetime_budget_minor"),
