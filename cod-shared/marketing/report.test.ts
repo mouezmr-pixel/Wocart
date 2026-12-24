@@ -146,20 +146,27 @@ describe("buildAdsReport, by hand", () => {
 });
 
 describe("buildAdsReport tracking health", () => {
-  it("counts the active ads of followed accounts without URL parameters, Meta ad orders without an ad id, and accounts that stopped", () => {
-    const object = (id: string, accountId: string, status: string, carries: boolean | null) => [id, { level: "ad", name: `\u200e${id}`, campaignId: "c", adsetId: "s", accountId, effectiveStatus: status, thumbnailUrl: null, thumbnailExpiresAt: null, carriesAdId: carries }] as const;
+  it("counts only active website ads without URL parameters, Meta ad orders without an ad id, and accounts that stopped", () => {
+    const object = (id: string, accountId: string, status: string, carries: boolean | null, link: string | null = "https://store.example/products/item") => [id, { level: "ad", name: `\u200e${id}`, campaignId: "c", adsetId: "s", accountId, effectiveStatus: status, thumbnailUrl: null, thumbnailExpiresAt: null, carriesAdId: carries, link }] as const;
     const report = buildAdsReport(
       PERIOD,
       facts({
-        objects: new Map([object("a1", "f", "ACTIVE", false), object("a2", "f", "PAUSED", false), object("a3", "f", "ACTIVE", true), object("a4", "other", "ACTIVE", false), object("a5", "f", "ACTIVE", null)]),
+        objects: new Map([
+          object("a1", "f", "ACTIVE", false),
+          object("a2", "f", "PAUSED", false),
+          object("a3", "f", "ACTIVE", true),
+          object("a4", "other", "ACTIVE", false),
+          object("a5", "f", "ACTIVE", null),
+          object("a6", "f", "ACTIVE", false, null),
+          object("a7", "f", "ACTIVE", false, "https://fb.me/instant-form"),
+        ]),
         accounts: [{ accountId: "f", name: "F", currency: "DZD", timezoneName: "Africa/Algiers", followed: true, errorKind: "permission" }, { accountId: "other", name: "O", currency: "DZD", timezoneName: "Africa/Algiers", followed: false, errorKind: "token" }],
         adOrdersWithoutAdId: 4,
       }),
     );
-    expect(report.tracking).toEqual({ activeAdsWithoutTemplate: { count: 1, names: ["a1"] }, adOrdersWithoutAdId: 4, accountsWithErrors: 1, ordersFromUnfollowedAccounts: 0, accountsAtMetaPrice: [], repeatOrders: 0, repeatOrdersSent: 0 });
+    expect(report.tracking).toEqual({ activeAdsWithoutTemplate: { count: 2, names: ["a1", "a6"] }, adOrdersWithoutAdId: 4, accountsWithErrors: 1, ordersFromUnfollowedAccounts: 0, accountsAtMetaPrice: [], repeatOrders: 0, repeatOrdersSent: 0 });
   });
 });
-
 describe("an ad account's Real Cost", () => {
   // Meta charged 1,000 DZD; the card was charged 6.69 EUR (6.63 at 150.854 DZD + 0.06 fee); each euro cost 280 DA: 1,873.20 DA.
   const topUp: AccountRateFact = { accountId: "dz", validFrom: "2026-11-16", chargedMicros: 1_000_000_000, paidCentimes: 187_320 };

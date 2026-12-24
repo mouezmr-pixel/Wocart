@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AD_FIELDS, ALL_STATUSES_FILTER, displayName, metaTime, objectOf, thumbnailExpiry, type MarketingObject } from "./entities";
+import { AD_FIELDS, ALL_STATUSES_FILTER, displayName, isWebsiteDestination, metaTime, objectOf, thumbnailExpiry, type MarketingObject } from "./entities";
 import { adDayOf } from "./insights";
 import { rowsOf } from "./fixtures";
 
@@ -66,6 +66,47 @@ describe("objectOf: what it refuses", () => {
     expect(ad.thumbnailUrl).toBeNull();
     expect(ad.link).toBeNull();
     expect(ad.creativeId).toBe("4");
+  });
+
+  it("preserves creative destinations and classifies Meta-hosted links separately", () => {
+    const adWith = (link: string) => objectOf("ad", {
+      id: "3", account_id: "9", campaign_id: "1", adset_id: "2",
+      creative: { object_story_spec: { link_data: { link } } },
+    })!;
+    expect(adWith("https://store.example/products/item").link).toBe("https://store.example/products/item");
+    for (const link of ["https://fb.me/instant-form", "https://m.me/store", "https://www.facebook.com/example", "https://www.instagram.com/example"]) {
+      expect(adWith(link).link).toBe(link);
+      expect(isWebsiteDestination(link)).toBe(false);
+    }
+    expect(isWebsiteDestination("https://store.example/products/item")).toBe(true);
+  });
+
+  it("preserves WhatsApp destinations so the report can identify them as non-website links", () => {
+    const adWith = (link: string) => objectOf("ad", {
+      id: "3", account_id: "9", campaign_id: "1", adset_id: "2",
+      creative: { object_story_spec: { video_data: { call_to_action: { value: { link } } } } },
+    })!;
+    for (const link of ["https://api.whatsapp.com/send?phone=123", "https://wa.me/123", "https://www.whatsapp.com/"]) {
+      expect(adWith(link).link).toBe(link);
+      expect(isWebsiteDestination(link)).toBe(false);
+    }
+  });
+
+  it("reads external destinations from dynamic-product template data", () => {
+    const ad = objectOf("ad", {
+      id: "3", account_id: "9", campaign_id: "1", adset_id: "2",
+      creative: { object_story_spec: { template_data: { link: "https://store.example/products/dynamic" } } },
+    })!;
+    expect(ad.link).toBe("https://store.example/products/dynamic");
+  });
+
+  it("excludes Meta-hosted destinations when the creative uses a video CTA", () => {
+    const ad = objectOf("ad", {
+      id: "3", account_id: "9", campaign_id: "1", adset_id: "2",
+      creative: { object_story_spec: { video_data: { call_to_action: { value: { link: "https://fb.me/form" } } } } },
+    })!;
+    expect(ad.link).toBe("https://fb.me/form");
+    expect(isWebsiteDestination(ad.link)).toBe(false);
   });
 });
 
